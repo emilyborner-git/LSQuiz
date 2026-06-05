@@ -3363,6 +3363,18 @@ window.DEFAULT_QUESTION_BANK = {
       renderAll();
     }
 
+    function clearSavedAnswerKeepConfidence(questionId) {
+      const current = getQuestionProgress(questionId);
+      if (!current.selectedAnswerKey && current.isCorrect === "") return;
+      state.progress[questionId] = {
+        ...current,
+        selectedAnswerKey: "",
+        isCorrect: "",
+        lastAnsweredAt: ""
+      };
+      saveState();
+    }
+
     function buildIndexes() {
       answersByQuestion = seedData.answers.reduce((acc, answer) => {
         if (!acc[answer.questionId]) acc[answer.questionId] = [];
@@ -3421,6 +3433,9 @@ window.DEFAULT_QUESTION_BANK = {
 
       ui.filteredIds = ids;
       if (!ids.includes(ui.selectedQuestionId)) {
+        if (ui.selectedQuestionId) {
+          clearSavedAnswerKeepConfidence(ui.selectedQuestionId);
+        }
         ui.selectedQuestionId = ids[0] || null;
       }
     }
@@ -3430,6 +3445,9 @@ window.DEFAULT_QUESTION_BANK = {
       for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      if (ui.selectedQuestionId) {
+        clearSavedAnswerKeepConfidence(ui.selectedQuestionId);
       }
       ui.filteredIds = arr;
       ui.selectedQuestionId = arr[0] || null;
@@ -3446,6 +3464,9 @@ window.DEFAULT_QUESTION_BANK = {
           return c === "Low" || c === "Medium" || !c;
         })
         .map(q => q.id);
+      if (ui.selectedQuestionId) {
+        clearSavedAnswerKeepConfidence(ui.selectedQuestionId);
+      }
       ui.filteredIds = ids;
       ui.selectedQuestionId = ids[0] || null;
       renderAll(false);
@@ -3480,6 +3501,9 @@ window.DEFAULT_QUESTION_BANK = {
           <div class="pill-row">${confidenceHtml}${statusHtml}</div>
         `;
         btn.onclick = () => {
+          if (ui.selectedQuestionId && ui.selectedQuestionId !== qid) {
+            clearSavedAnswerKeepConfidence(ui.selectedQuestionId);
+          }
           ui.selectedQuestionId = qid;
           renderAll(false);
         };
@@ -3622,6 +3646,9 @@ window.DEFAULT_QUESTION_BANK = {
       const idx = getCurrentIndex();
       const next = idx + direction;
       if (next >= 0 && next < ui.filteredIds.length) {
+        if (ui.selectedQuestionId) {
+          clearSavedAnswerKeepConfidence(ui.selectedQuestionId);
+        }
         ui.selectedQuestionId = ui.filteredIds[next];
         renderAll(false);
       }
